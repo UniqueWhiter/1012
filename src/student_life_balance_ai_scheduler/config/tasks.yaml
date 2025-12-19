@@ -1,0 +1,122 @@
+---
+extract_pdf_planning_data:
+  description: |-
+    Analyze the PDF planning document located at {pdf_planning_path} to extract:
+    - Existing class schedules and timetables
+    - Module information (names, credits, TDs, TPs)
+    - Assignment deadlines and exam dates
+    - Personal commitments and activities
+    - Any recurring events or appointments
+
+    Create a comprehensive overview of all current planning data for {student_name}.
+  expected_output: A structured JSON format containing all extracted planning information
+    from the PDF, categorized as academic (modules, schedules, deadlines) and personal
+    (activities, commitments), with dates, times, and priority levels.
+  agent: pdf_planning_reader
+process_csv_planning_data:
+  description: |-
+    Process the CSV planning file located at {csv_planning_path} to extract:
+    - Task lists and their current status
+    - Module progress tracking data
+    - Schedule entries with time slots
+    - Priority rankings and urgency levels
+    - Completion rates and performance metrics
+
+    Organize all extracted data for integration with {student_name}'s planning system.
+  expected_output: A structured JSON representation of all CSV planning data including
+    task status, module progress, schedule information, and performance metrics, ready
+    for integration into the planning system.
+  agent: csv_planning_reader
+process_new_json_task:
+  description: |-
+    Process the new JSON task file located at {json_task_path} to extract:
+    - Task description and requirements
+    - Deadline information and urgency level
+    - Module association (if academic task)
+    - Task category (study/personal)
+    - Estimated duration and difficulty level
+    - Any dependencies or prerequisites
+
+    Prepare the task data for integration with {student_name}'s existing planning.
+  expected_output: A detailed task profile in JSON format containing all extracted
+    task information, categorization, priority indicators, and integration requirements
+    ready for scheduling optimization.
+  agent: json_task_processor
+analyze_current_schedule:
+  description: "Combine and analyze all extracted planning data from PDF, CSV, and
+    image sources to create a comprehensive current schedule overview for {student_name}.
+    Integrate:\n- PDF planning data (schedules, modules, deadlines)  \n- CSV planning
+    data (task status, progress tracking)\n- Any additional image-based schedule data\nCreate
+    a unified view of existing commitments and priorities."
+  expected_output: A structured JSON-format schedule showing all current commitments
+    categorized as academic or personal, with dates, times, duration, and importance
+    levels clearly identified.
+  agent: schedule_scanner_and_analyzer
+  context:
+  - extract_pdf_planning_data
+  - process_csv_planning_data
+categorize_and_evaluate_new_task:
+  description: |-
+    Categorize the new task: "{new_task_description}" as either:
+    1. STUDY LIFE: Module-related work (specify module: {module_name}), type (TD/TP/assignment/exam), difficulty level, expected duration
+    2. PERSONAL LIFE: Activity type, importance for well-being, flexibility level
+
+    Evaluate the task based on:
+    - Deadline urgency: {task_deadline}
+    - Impact on academic progress
+    - Relationship to existing commitments
+    - Importance for personal development/well-being
+  expected_output: A detailed task evaluation report including category (study/personal),
+    urgency score (1-10), importance score (1-10), estimated duration, difficulty
+    level, and impact assessment on both academic and personal well-being.
+  agent: task_categorizer_and_evaluator
+  context:
+  - extract_pdf_planning_data
+  - process_csv_planning_data
+  - process_new_json_task
+calculate_priority_score_and_optimal_timing:
+  description: "Calculate a comprehensive priority score for the new task using advanced
+    algorithms considering:\n\nSCORING FACTORS:\n- Deadline proximity (weight: 30%)\n-
+    Academic importance/module weight (weight: 25%)  \n- Current module progress (weight:
+    20%)\n- Personal well-being impact (weight: 15%)\n- Task difficulty vs available
+    time slots (weight: 10%)\n\nDetermine optimal scheduling considering:\n- Existing
+    high-priority commitments (like football match timing)\n- Student's peak productivity
+    hours\n- Buffer time for unexpected issues\n- Balance between consecutive study/personal
+    activities"
+  expected_output: A priority score (0-100) with detailed breakdown, optimal time
+    slot recommendations, alternative scheduling options, and risk assessment if the
+    task cannot be completed optimally.
+  agent: priority_calculator_and_scheduler
+  context:
+  - analyze_current_schedule
+  - categorize_and_evaluate_new_task
+create_optimized_student_schedule:
+  description: |-
+    Create the final optimized schedule for {student_name} that:
+
+    INTEGRATES:
+    - New task with calculated priority
+    - All existing commitments
+    - Study-life balance principles
+
+    ENSURES:
+    - Academic deadlines are met
+    - Personal activities maintain mental health
+    - Realistic time allocation with buffer periods
+    - Energy management (avoid consecutive high-intensity tasks)
+    - Flexibility for unexpected changes
+
+    PROVIDES:
+    - Updated daily/weekly schedule
+    - Task priority ranking
+    - Study tips for the specific modules
+    - Recommendations for maintaining balance
+  expected_output: A complete optimized schedule in JSON format with time blocks,
+    priority rankings, balance score (study vs personal), actionable recommendations,
+    and contingency plans. Include specific advice for managing the mentioned football
+    match and Python TP deadline scenario.
+  agent: student_life_balance_coordinator
+  context:
+  - analyze_current_schedule
+  - categorize_and_evaluate_new_task
+  - calculate_priority_score_and_optimal_timing
